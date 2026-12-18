@@ -1,0 +1,17 @@
+{
+  "name": "ai_agent",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1",
+    "dotenv": "^18.0.10",
+    "openai": "^7.77.0"
+  }
+}
