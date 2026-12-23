@@ -1,6 +1,5 @@
 
-import "dotenv/config";
-
+import { randomUUID } from "node:crypto";
 import { ChatGoogle } from "@langchain/google/node";
 
 import {
@@ -10,10 +9,14 @@ import {
 } from "@langchain/core/messages";
 
 import { getMenuTool, getStockTool } from "./tools.js";
+import { config, requireApiKey } from "./config.js";
+import { logger, LoggingCallbackHandler } from "./logger.js";
+import { SYSTEM_PROMPT } from "./prompt.js";
 
 const model = new ChatGoogle({
-  model: "gemini-3.5-flash-lite",
-  apiKey: process.env.geminiapi_key,
+  model: config.model,
+  apiKey: requireApiKey(),
+  maxRetries: config.modelMaxRetries,
 });
 
 const tools = [getMenuTool, getStockTool];
@@ -31,24 +34,19 @@ const question =
   process.argv.slice(2).join(" ") ||
   "Check stock for Paneer Tikka and Chicken Biryani.";
 
-const MAX_ITERATIONS = 10;
+const MAX_ITERATIONS = config.maxIterations;
+
+const requestId = randomUUID();
+// One time budget and one log context for the whole run.
+const runOptions = {
+  signal: AbortSignal.timeout(config.runTimeoutMs),
+  callbacks: [new LoggingCallbackHandler(requestId)],
+};
 
 async function runAgent() {
   // Step 1: Initialize conversation history
   const messages = [
-    new SystemMessage(`
-      You are a restaurant assistant for Namaste Eats.
-
-      Available tools:
-      1. getMenu: Fetch the complete menu.
-      2. getStock: Fetch stock using an item ID.
-
-      Rules:
-      - Use tools to retrieve menu and stock information.
-      - If you need an item ID, call getMenu first.
-      - Never invent prices or stock quantities.
-      - Answer using actual tool results.
-    `),
+    new SystemMessage(SYSTEM_PROMPT),
 
     new HumanMessage(question),
   ];
@@ -62,7 +60,7 @@ async function runAgent() {
     console.log(`\n========== ITERATION ${iteration} ==========`);
 
     // Step 3: Invoke Gemini through LangChain
-    const response = await modelWithTools.invoke(messages);
+    const response = await modelWithTools.invoke(messages, runOptions);
 
     // Step 4: Check tool calls
     const functionCalls = response.tool_calls ?? [];
@@ -96,7 +94,8 @@ async function runAgent() {
         }
 
         const result = await selectedTool.invoke(
-          functionCall.args ?? {}
+          functionCall.args ?? {},
+          runOptions
         );
 
         console.log("Tool result:", result);
@@ -120,5 +119,6 @@ async function runAgent() {
 }
 
 runAgent().catch((error) => {
-  console.error("Agent error:", error);
+  logger.error("agent_run_failed", { requestId, error: error.message });
+  process.exitCode = 1;
 });
