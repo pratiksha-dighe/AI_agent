@@ -34,6 +34,13 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 | `src/menu.js` | `getMenu()` – fetches the menu from the FastAPI service |
 | `src/stock.js` | `getStock(itemid)` – looks up stock from an in-memory list |
 | `python-api/main.py` | FastAPI service exposing `GET /menu` |
+| `Langchain/agent.js` | The same agent built with LangChain's `createAgent` |
+| `Langchain/chat.js` | LangChain `bindTools` with a hand-written loop |
+| `Langchain/tools.js` | LangChain tool definitions with Zod schemas |
+| `Langchain/config.js` | Loads and validates settings |
+| `Langchain/prompt.js` | Shared system prompt |
+| `Langchain/apiClient.js` | Restaurant API calls with a timeout |
+| `Langchain/logger.js` | JSON logs and the model/tool logging callback |
 
 ## Tools
 
@@ -65,10 +72,10 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 3. **Add your API key** – create a `.env` file in the project root:
 
    ```env
-   geminiapi_key=YOUR_GEMINI_API_KEY
+   GEMINI_API_KEY=YOUR_GEMINI_API_KEY
    ```
 
-   `.env` is git-ignored, so your key stays out of version control.
+   `.env` is git-ignored, so your key stays out of version control. The `src/` examples read `geminiapi_key` instead; add that name too if you run them.
 
 ## Running
 
@@ -94,6 +101,35 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
    ```bash
    node src/ask.js "What is the price of paneer tikka at Namaste Eats?"
    ```
+
+4. **Or run the LangChain versions:**
+
+   ```bash
+   npm run agent -- "What is the price of Paneer Tikka?"
+   ```
+
+   ```bash
+   npm run chat -- "Check stock for Paneer Tikka"
+   ```
+
+   Logs are JSON lines on stderr; add `2>agent.log` to keep them out of the console.
+
+## Settings (LangChain versions)
+
+All are optional except the API key.
+
+| Variable | Default |
+|----------|---------|
+| `GEMINI_API_KEY` (or `geminiapi_key`) | none |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `MODEL_MAX_RETRIES` | `2` |
+| `RUN_TIMEOUT_MS` | `60000` |
+| `MENU_API_URL` | `http://127.0.0.1:8000` |
+| `MENU_API_TIMEOUT_MS` | `5000` |
+| `MAX_ITERATIONS` | `10` |
+| `LOG_LEVEL` | `info` |
+
+`MENU_API_URL` and `MENU_API_TIMEOUT_MS` also apply to the `src/` examples.
 
 ## Sample data
 
