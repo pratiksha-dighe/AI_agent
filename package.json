@@ -11,7 +11,11 @@
   },
   "dependencies": {
     "@google/genai": "^3.11.1",
+    "@langchain/core": "^1.5.6",
+    "@langchain/google": "^0.2.22",
     "dotenv": "^18.0.10",
-    "openai": "^7.77.0"
+    "langchain": "^1.6.13",
+    "openai": "^7.77.0",
+    "zod": "^4.6.7"
   }
 }
