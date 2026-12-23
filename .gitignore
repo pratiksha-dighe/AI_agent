@@ -1,3 +1,5 @@
 node_modules
 .env
 __pycache__
+python-api/restaurant.db
+evals/last-run.json

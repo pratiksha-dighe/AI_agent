@@ -10,7 +10,7 @@ A small demo of a **tool-calling AI agent** built with the Google Gemini API (`@
       ▼
 ┌───────────┐  function call   ┌──────────────────────────┐
 │  Gemini   │ ───────────────► │ getMenu  → FastAPI /menu │
-│  (model)  │ ◄─────────────── │ getStock → in-memory data│
+│  (model)  │ ◄─────────────── │ getStock → FastAPI /stock│
 └───────────┘  function result └──────────────────────────┘
       │
       ▼
@@ -32,8 +32,10 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 | `src/ask.js` | Simpler single-round example using only the `getMenu` tool |
 | `src/tools.js` | Tool (function) declarations given to Gemini |
 | `src/menu.js` | `getMenu()` – fetches the menu from the FastAPI service |
-| `src/stock.js` | `getStock(itemid)` – looks up stock from an in-memory list |
-| `python-api/main.py` | FastAPI service exposing `GET /menu` |
+| `src/stock.js` | `getStock(itemid)` – fetches stock from the FastAPI service |
+| `python-api/main.py` | FastAPI service exposing `GET /menu` and `GET /stock/{id}` |
+| `python-api/db.py` | SQLite storage and seed data |
+| `python-api/schemas.py` | Pydantic response models |
 | `Langchain/agent.js` | The same agent built with LangChain's `createAgent` |
 | `Langchain/chat.js` | LangChain `bindTools` with a hand-written loop |
 | `Langchain/tools.js` | LangChain tool definitions with Zod schemas |
@@ -41,6 +43,14 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 | `Langchain/prompt.js` | Shared system prompt |
 | `Langchain/apiClient.js` | Restaurant API calls with a timeout |
 | `Langchain/logger.js` | JSON logs and the model/tool logging callback |
+| `Langchain/restaurantAgent.js` | Builds the `createAgent` agent for the CLI, tests and evals |
+| `Langchain/cli.js` | Interactive chat with memory |
+| `Langchain/session.js` | One conversation, rolled back if a turn fails |
+| `Langchain/history.js` | Limits how many turns the model is sent |
+| `Langchain/orderTools.js` | Create, check and cancel orders |
+| `python-api/orders.py` | Order rules, pricing and idempotency |
+| `tests/` | Offline unit tests with a fake model |
+| `evals/` | Evaluation cases, scoring and baseline |
 
 ## Tools
 
@@ -66,7 +76,7 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 2. **Install Python dependencies**
 
    ```bash
-   pip install fastapi "uvicorn[standard]"
+   pip install -r python-api/requirements.txt
    ```
 
 3. **Add your API key** – create a `.env` file in the project root:
@@ -114,6 +124,16 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 
    Logs are JSON lines on stderr; add `2>agent.log` to keep them out of the console.
 
+5. **Or chat with memory:**
+
+   ```bash
+   npm run cli
+   ```
+
+   You can order, for example "Order two Veg Pulao". Nothing is written until you type `yes`.
+
+   Type `/new` to start a new conversation or `/exit` to quit. Memory is held in the process, so it is lost on exit.
+
 ## Settings (LangChain versions)
 
 All are optional except the API key.
@@ -126,10 +146,48 @@ All are optional except the API key.
 | `RUN_TIMEOUT_MS` | `60000` |
 | `MENU_API_URL` | `http://127.0.0.1:8000` |
 | `MENU_API_TIMEOUT_MS` | `5000` |
-| `MAX_ITERATIONS` | `10` |
-| `LOG_LEVEL` | `info` |
+| `MAX_ITERATIONS` | `25` |
+| `MAX_HISTORY_TURNS` | `10` |
+| `CUSTOMER_ID` | `demo-customer` (stand-in until sign-in exists) |
+| `LOG_LEVEL` | `info` (`warn` in the chat) |
 
 `MENU_API_URL` and `MENU_API_TIMEOUT_MS` also apply to the `src/` examples.
+
+## Orders
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /orders` | Create; needs `X-Customer-Id` and `Idempotency-Key` headers |
+| `GET /orders/{id}` | Status of your own order |
+| `POST /orders/{id}/cancel` | Cancel while the status is `placed` |
+
+`X-Customer-Id` is **not authentication**; anyone who can reach the API can claim any id. Keep it on your own machine until sign-in is added.
+
+## Testing and evaluation
+
+Unit tests need no API key, network or Python:
+
+```bash
+npm test
+```
+
+Evaluations call the real model (using your quota) against a built-in menu stub, then compare with `evals/baseline.json`:
+
+```bash
+npm run eval -- --runs 3
+```
+
+The runner stays under 12 model requests a minute (the free tier allows 15); raise it with `--rpm` on a paid key. Add `--save-baseline` to replace the baseline. Add cases to `evals/cases.jsonl`. The hallucination check only verifies numbers, so read `evals/last-run.json` when judging a change.
+
+## Data
+
+The API stores menu and stock in `python-api/restaurant.db` (SQLite), creating and seeding it on first start. Delete the file to reset the data.
+
+Run the API tests from the project root:
+
+```bash
+python -m pytest python-api
+```
 
 ## Sample data
 
@@ -156,7 +214,6 @@ All are optional except the API key.
 
 - Add tools such as `placeOrder` or `getOpeningHours`.
 - Move stock data into the FastAPI service or a database.
-- Add tests (`npm test` is currently a placeholder).
 
 ## License
 

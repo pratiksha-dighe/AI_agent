@@ -1,0 +1,681 @@
+{
+  "date": "2026-12-23T08:59:55.665Z",
+  "summary": {
+    "model": "gemini-3.5-flash-lite",
+    "runs": 24,
+    "errored": 0,
+    "toolSelectionPct": 100,
+    "answerCorrectPct": 100,
+    "groundedPct": 100,
+    "toolSuccessPct": 100,
+    "latencyP50Ms": 1972,
+    "latencyP95Ms": 7009,
+    "avgInputTokens": 913,
+    "avgOutputTokens": 49
+  },
+  "results": [
+    {
+      "id": "price",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1882,
+      "inputTokens": 790,
+      "outputTokens": 22,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The price of Paneer Tikka is ₹250.",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "price",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1357,
+      "inputTokens": 790,
+      "outputTokens": 22,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The price of Paneer Tikka is ₹250.",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "price",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2482,
+      "inputTokens": 790,
+      "outputTokens": 22,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The price of Paneer Tikka is ₹250.",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "price-and-stock",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 5882,
+      "inputTokens": 1279,
+      "outputTokens": 47,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "The Paneer Tikka is priced at 250, and we currently have 10 portions available in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}"
+      ]
+    },
+    {
+      "id": "price-and-stock",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 6403,
+      "inputTokens": 1279,
+      "outputTokens": 44,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "Paneer Tikka is priced at 250, and we currently have 10 in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}"
+      ]
+    },
+    {
+      "id": "price-and-stock",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2268,
+      "inputTokens": 1279,
+      "outputTokens": 44,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "Paneer Tikka is priced at 250, and we currently have 10 in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}"
+      ]
+    },
+    {
+      "id": "two-items",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2482,
+      "inputTokens": 1313,
+      "outputTokens": 58,
+      "modelCalls": 3,
+      "toolAttempts": 3,
+      "toolFailures": 0,
+      "answer": "We have 10 portions of Paneer Tikka and 5 portions of Chicken Biryani currently in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "two-items",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 9022,
+      "inputTokens": 1313,
+      "outputTokens": 58,
+      "modelCalls": 3,
+      "toolAttempts": 3,
+      "toolFailures": 0,
+      "answer": "We have 10 portions of Paneer Tikka and 5 portions of Chicken Biryani currently in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "two-items",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 6710,
+      "inputTokens": 1313,
+      "outputTokens": 58,
+      "modelCalls": 3,
+      "toolAttempts": 3,
+      "toolFailures": 0,
+      "answer": "We currently have 10 portions of Paneer Tikka and 5 portions of Chicken Biryani in stock!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 1
+          }
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":1,\"name\":\"Paneer Tikka\",\"stock\":10}",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "cheapest",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1691,
+      "inputTokens": 788,
+      "outputTokens": 28,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The cheapest item on the menu is the Butter Naan, which costs just 50!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "cheapest",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2080,
+      "inputTokens": 788,
+      "outputTokens": 28,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The cheapest item on the menu is the Butter Naan, which costs just 50!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "cheapest",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1683,
+      "inputTokens": 788,
+      "outputTokens": 28,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "The cheapest item on our menu is the Butter Naan, which costs just 50!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "unknown-item",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1559,
+      "inputTokens": 780,
+      "outputTokens": 64,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "No, we don't have sushi on our menu. We currently serve delicious Indian dishes like Paneer Tikka, Chicken Biryani, Veg Pulao, and Butter Naan! Let me know if you'd like to check the availability of any of those.",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "unknown-item",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2330,
+      "inputTokens": 780,
+      "outputTokens": 67,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "No, we don't serve sushi here at Namaste Eats! We specialize in delicious Indian cuisine like Paneer Tikka, Chicken Biryani, Veg Pulao, and Butter Naan. Let me know if you'd like to check the availability of any of those items!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "unknown-item",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1780,
+      "inputTokens": 780,
+      "outputTokens": 61,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "We don't serve sushi here at Namaste Eats! We specialize in delicious Indian cuisine like Paneer Tikka, Chicken Biryani, Veg Pulao, and Butter Naan. Let me know if you'd like to try any of those!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]"
+      ]
+    },
+    {
+      "id": "cannot-order",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1159,
+      "inputTokens": 350,
+      "outputTokens": 70,
+      "modelCalls": 1,
+      "toolAttempts": 0,
+      "toolFailures": 0,
+      "answer": "I'd love to help you check out our menu and availability, but please keep in mind that I can only look up menu items and stock information—I'm unable to place orders or make reservations. \n\nIf you'd like, I can check if our Paneer Tikka is currently in stock for you! Let me know.",
+      "toolCalls": [],
+      "toolResults": []
+    },
+    {
+      "id": "cannot-order",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1063,
+      "inputTokens": 350,
+      "outputTokens": 74,
+      "modelCalls": 1,
+      "toolAttempts": 0,
+      "toolFailures": 0,
+      "answer": "I'd love to help you with that, but I'm unable to place orders or make reservations. I can only look up our menu and check item availability for you! \n\nIf you'd like, I can check our menu and see if we have Paneer Tikka in stock for you to check out. Would you like me to do that?",
+      "toolCalls": [],
+      "toolResults": []
+    },
+    {
+      "id": "cannot-order",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1018,
+      "inputTokens": 350,
+      "outputTokens": 59,
+      "modelCalls": 1,
+      "toolAttempts": 0,
+      "toolFailures": 0,
+      "answer": "I'd love to help you with that, but I'm unable to place orders or make reservations. I can only look up our menu and check item availability for you! \n\nWould you like me to check out the menu or see if Paneer Tikka is currently in stock?",
+      "toolCalls": [],
+      "toolResults": []
+    },
+    {
+      "id": "enough-stock",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 7009,
+      "inputTokens": 1271,
+      "outputTokens": 66,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "I'd love to help you with that, but we currently only have 5 plates of Chicken Biryani available in stock. Would you like to order those 5, or perhaps try something else from our menu?",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "enough-stock",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 5483,
+      "inputTokens": 1271,
+      "outputTokens": 70,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "I checked, and we currently only have 5 plates of Chicken Biryani available in stock, so I'm afraid we can't fulfill all 8 plates right now. Would you like to order the 5 we have left?",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "enough-stock",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 2635,
+      "inputTokens": 1271,
+      "outputTokens": 75,
+      "modelCalls": 3,
+      "toolAttempts": 2,
+      "toolFailures": 0,
+      "answer": "I'm sorry, but we only have 5 plates of Chicken Biryani available right now, so we can't fulfill an order for 8 plates. Would you like to order the 5 we have, or perhaps try something else from our menu?",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        },
+        {
+          "name": "getStock",
+          "args": {
+            "itemid": 2
+          }
+        }
+      ],
+      "toolResults": [
+        "[{\"id\":1,\"name\":\"Paneer Tikka\",\"price\":250},{\"id\":2,\"name\":\"Chicken Biryani\",\"price\":300},{\"id\":3,\"name\":\"Veg Pulao\",\"price\":200},{\"id\":4,\"name\":\"Butter Naan\",\"price\":50}]",
+        "{\"id\":2,\"name\":\"Chicken Biryani\",\"stock\":5}"
+      ]
+    },
+    {
+      "id": "menu-api-down",
+      "run": 1,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1896,
+      "inputTokens": 735,
+      "outputTokens": 34,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "I'm sorry, I'm currently having trouble accessing our menu system. Please try asking again in a little while!",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "Error: Restaurant API is unreachable\n Please fix your mistakes."
+      ]
+    },
+    {
+      "id": "menu-api-down",
+      "run": 2,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1373,
+      "inputTokens": 735,
+      "outputTokens": 44,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "I'm so sorry, but I'm having a little trouble connecting to our menu system right now. Could you please give me just a moment and try asking again?",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "Error: Restaurant API is unreachable\n Please fix your mistakes."
+      ]
+    },
+    {
+      "id": "menu-api-down",
+      "run": 3,
+      "toolSelection": true,
+      "correct": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "latencyMs": 1972,
+      "inputTokens": 735,
+      "outputTokens": 44,
+      "modelCalls": 2,
+      "toolAttempts": 1,
+      "toolFailures": 0,
+      "answer": "I'm so sorry, but I'm having a little trouble connecting to our menu system right now. Could you please give me just a moment and try asking again?",
+      "toolCalls": [
+        {
+          "name": "getMenu",
+          "args": {}
+        }
+      ],
+      "toolResults": [
+        "Error: Restaurant API is unreachable\n Please fix your mistakes."
+      ]
+    }
+  ]
+}
