@@ -26,7 +26,7 @@ export const getStockTool = tool(
     name: "getStock",
     description: "Get available stock for a menu item using its item ID.",
     schema: z.object({
-      itemid: z.number().int().describe("The menu item ID"),
+      itemid: z.number().int().positive().describe("The menu item ID"),
     }),
   }
 );

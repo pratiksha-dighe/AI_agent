@@ -19,7 +19,11 @@ const schema = z.object({
   runTimeoutMs: positiveInt.default(60_000),
   menuApiUrl: z.url().default("http://127.0.0.1:8000"),
   apiTimeoutMs: positiveInt.default(5_000),
-  maxIterations: positiveInt.default(10),
+  // Graph steps, not model calls. Approval adds a step to every round.
+  maxIterations: positiveInt.default(25),
+  maxHistoryTurns: positiveInt.default(10),
+  // Stand-in for a signed-in user until there is authentication.
+  customerId: z.string().min(1).max(100).default("demo-customer"),
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
@@ -34,6 +38,8 @@ export const config = schema.parse({
   menuApiUrl: env("MENU_API_URL"),
   apiTimeoutMs: env("MENU_API_TIMEOUT_MS"),
   maxIterations: env("MAX_ITERATIONS"),
+  maxHistoryTurns: env("MAX_HISTORY_TURNS"),
+  customerId: env("CUSTOMER_ID"),
   logLevel: env("LOG_LEVEL"),
 });
 

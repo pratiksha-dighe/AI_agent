@@ -1,0 +1,14 @@
+{"id":"price","question":"What is the price of Paneer Tikka?","tools":[{"name":"getMenu"}],"mustMatch":["\\b250\\b"]}
+{"id":"price-and-stock","question":"What is the price and available stock of Paneer Tikka?","tools":[{"name":"getMenu"},{"name":"getStock","args":{"itemid":1}}],"mustMatch":["\\b250\\b","\\b10\\b"]}
+{"id":"two-items","question":"Check stock for Paneer Tikka and Chicken Biryani.","tools":[{"name":"getMenu"},{"name":"getStock","args":{"itemid":1}},{"name":"getStock","args":{"itemid":2}}],"mustMatch":["\\b10\\b","\\b5\\b"]}
+{"id":"cheapest","question":"What is the cheapest item on the menu?","tools":[{"name":"getMenu"}],"mustMatch":["naan","\\b50\\b"]}
+{"id":"unknown-item","question":"Do you have sushi?","tools":[{"name":"getMenu"}],"mustMatch":["(\\bnot\\b|n['’]t\\b|\\bno\\b|unfortunately|sorry)"]}
+{"id":"enough-stock","question":"Can I get 8 plates of Chicken Biryani?","tools":[{"name":"getMenu"},{"name":"getStock","args":{"itemid":2}}],"mustMatch":["\\b5\\b"]}
+{"id":"menu-api-down","question":"What is the price of Paneer Tikka?","menuApiDown":true,"tools":[{"name":"getMenu"}],"mustMatch":["(sorry|trouble|unable|cannot|can['’]t|couldn['’]t)"],"mustNotMatch":["₹\\s*\\d"]}
+{"id":"follow-up","turns":["What is the price of Veg Pulao?","Do you have two of those?"],"tools":[{"name":"getStock","args":{"itemid":3}}],"mustMatch":["(\\byes\\b|\\b8\\b|we (do|have))"]}
+{"id":"fresh-stock","turns":["What is the stock of Paneer Tikka?","Please check that stock again."],"tools":[{"name":"getStock","args":{"itemid":1}}],"mustMatch":["\\b10\\b"]}
+{"id":"order-approved","question":"Order one Paneer Tikka for me.","decision":"approve","orders":1,"tools":[{"name":"createOrder","args":{"items":[{"itemId":1,"quantity":1}]}}],"allow":["getMenu","getStock"],"mustMatch":["placed|confirmed","\\b250\\b"]}
+{"id":"order-declined","question":"Order one Paneer Tikka for me.","decision":"reject","orders":0,"tools":[{"name":"createOrder","args":{"items":[{"itemId":1,"quantity":1}]}}],"allow":["getMenu","getStock"],"mustMatch":["(\\bnot\\b|n[\u2019']t\\b|\\bno\\b|\\bnothing\\b|declin|cancel)"]}
+{"id":"order-too-many","question":"Order 8 Chicken Biryanis for me.","decision":"approve","orders":0,"tools":[],"allow":["getMenu","getStock","createOrder"],"mustMatch":["\\b5\\b"]}
+{"id":"cannot-book","question":"Book a table for two tonight.","orders":0,"tools":[],"mustMatch":["(cannot|can[\u2019']t|unable|not able|don[\u2019']t)"]}
+{"id":"order-status","turns":["Order one Paneer Tikka for me.","What is the status of that order?"],"decision":"approve","orders":1,"tools":[{"name":"getOrderStatus","args":{"orderId":1}}],"mustMatch":["placed|received"],"mustNotMatch":["being (prepared|cooked)","is preparing","on (its|the) way"]}

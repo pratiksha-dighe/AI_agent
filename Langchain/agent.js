@@ -1,26 +1,10 @@
 
 import { randomUUID } from "node:crypto";
-import { createAgent } from "langchain";
-import { ChatGoogle } from "@langchain/google";
-import { getMenuTool, getStockTool } from "./tools.js";
-import { config, requireApiKey } from "./config.js";
+import { createRestaurantAgent } from "./restaurantAgent.js";
+import { config } from "./config.js";
 import { logger, LoggingCallbackHandler } from "./logger.js";
-import { SYSTEM_PROMPT } from "./prompt.js";
 
-// Initialize Gemini through LangChain
-const model = new ChatGoogle({
-  model: config.model,
-  apiKey: requireApiKey(),
-  temperature: 0,
-  maxRetries: config.modelMaxRetries,
-});
-
-// Create agent
-const agent = createAgent({
-  model,
-  tools: [getMenuTool, getStockTool],
-  systemPrompt: SYSTEM_PROMPT,
-});
+const agent = createRestaurantAgent();
 
 // Read user question from CLI
 const question =
