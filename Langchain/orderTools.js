@@ -17,10 +17,11 @@ const orderItems = z
   .max(10);
 
 // Identity comes from the application, not from anything the model writes.
-function customerHeaders(runtime) {
-  const customerId = runtime.configurable?.customer_id;
-  if (!customerId) throw new Error("No customer is signed in");
-  return { "X-Customer-Id": customerId };
+// The agent only passes on the caller's token; the API decides who it belongs to.
+function authHeaders(runtime) {
+  const token = runtime.context?.authToken;
+  if (!token) throw new Error("No customer is signed in");
+  return { Authorization: `Bearer ${token}` };
 }
 
 export const createOrderTool = tool(
@@ -32,7 +33,7 @@ export const createOrderTool = tool(
       requestJson("/orders", {
         method: "POST",
         body: { items },
-        headers: { ...customerHeaders(runtime), "Idempotency-Key": key },
+        headers: { ...authHeaders(runtime), "Idempotency-Key": key },
       });
 
     try {
@@ -61,7 +62,7 @@ export const createOrderTool = tool(
 export const getOrderStatusTool = tool(
   async ({ orderId }, runtime) =>
     JSON.stringify(
-      await requestJson(`/orders/${orderId}`, { headers: customerHeaders(runtime) })
+      await requestJson(`/orders/${orderId}`, { headers: authHeaders(runtime) })
     ),
   {
     name: "getOrderStatus",
@@ -75,7 +76,7 @@ export const cancelOrderTool = tool(
     JSON.stringify(
       await requestJson(`/orders/${orderId}/cancel`, {
         method: "POST",
-        headers: customerHeaders(runtime),
+        headers: authHeaders(runtime),
       })
     ),
   {

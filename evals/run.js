@@ -5,6 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { Command, MemorySaver } from "@langchain/langgraph";
 import { config } from "../Langchain/config.js";
+import { signToken } from "../Langchain/auth.js";
 import { createRestaurantAgent } from "../Langchain/restaurantAgent.js";
 import { startMenuServer } from "../tests/helpers.js";
 import { percentile, scoreRun } from "./score.js";
@@ -23,6 +24,8 @@ const rpm = Number(values.rpm);
 if (!(rpm > 0)) throw new Error("--rpm must be above 0");
 
 config.logLevel = "error";
+// The stub API does not check signatures.
+const authToken = signToken("eval", { secret: "eval-only-secret-not-used-anywhere" });
 
 const here = (name) => new URL(name, import.meta.url);
 const cases = readFileSync(here("cases.jsonl"), "utf8")
@@ -53,7 +56,8 @@ for (const testCase of cases) {
       for (const content of turns) {
         start = Date.now(); // latency is for the last turn only
         const options = () => ({
-          configurable: { thread_id: `${testCase.id}-${run}`, customer_id: "eval" },
+          configurable: { thread_id: `${testCase.id}-${run}` },
+          context: { authToken },
           recursionLimit: config.maxIterations,
           signal: AbortSignal.timeout(config.runTimeoutMs),
         });

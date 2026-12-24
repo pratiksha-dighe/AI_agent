@@ -22,8 +22,13 @@ const schema = z.object({
   // Graph steps, not model calls. Approval adds a step to every round.
   maxIterations: positiveInt.default(25),
   maxHistoryTurns: positiveInt.default(10),
-  // Stand-in for a signed-in user until there is authentication.
-  customerId: z.string().min(1).max(100).default("demo-customer"),
+  // Signs and verifies sign-in tokens. The Python API needs the same value.
+  authSecret: z.string().min(32).optional(),
+  chatPort: positiveInt.default(3000),
+  chatDbPath: z.string().min(1),
+  rateLimitPerMinute: positiveInt.default(20),
+  // Who the local chat (cli.js) signs in as.
+  customerId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/).default("demo-customer"),
   logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
@@ -40,6 +45,10 @@ export const config = schema.parse({
   maxIterations: env("MAX_ITERATIONS"),
   maxHistoryTurns: env("MAX_HISTORY_TURNS"),
   customerId: env("CUSTOMER_ID"),
+  authSecret: env("AUTH_SECRET"),
+  chatPort: env("CHAT_PORT"),
+  chatDbPath: env("CHAT_DB") ?? fileURLToPath(new URL("../chat.db", import.meta.url)),
+  rateLimitPerMinute: env("RATE_LIMIT_PER_MINUTE"),
   logLevel: env("LOG_LEVEL"),
 });
 

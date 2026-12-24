@@ -1,6 +1,7 @@
 // Builds the agent without running it, so the CLI, tests and evals share it.
 import { createAgent, humanInTheLoopMiddleware } from "langchain";
 import { ChatGoogle } from "@langchain/google";
+import { z } from "zod";
 import { getMenuTool, getStockTool } from "./tools.js";
 import { describeAction, orderTools, WRITE_TOOLS } from "./orderTools.js";
 import { config, requireApiKey } from "./config.js";
@@ -47,5 +48,7 @@ export function createRestaurantAgent(
     systemPrompt: buildPrompt({ ordering }),
     middleware,
     checkpointer,
+    // Per-run values for tools that are not part of the saved conversation.
+    contextSchema: z.object({ authToken: z.string().optional() }),
   });
 }

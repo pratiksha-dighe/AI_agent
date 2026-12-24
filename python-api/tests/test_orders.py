@@ -1,19 +1,34 @@
+import json
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
 import db
+from auth import _encode, _signature, verify_token
 from main import app
+
+SECRET = "test-secret-that-is-at-least-32-characters"
+
+
+def token(customer="asha", secret=SECRET, ttl=60, alg="HS256"):
+    claims = {"sub": customer, "exp": int(time.time()) + ttl}
+    signed = ".".join(
+        _encode(json.dumps(part).encode()) for part in ({"alg": alg}, claims)
+    )
+    return f"{signed}.{_signature(signed, secret)}"
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("RESTAURANT_DB", str(tmp_path / "test.db"))
+    monkeypatch.setenv("AUTH_SECRET", SECRET)
     with TestClient(app) as test_client:
         yield test_client
 
 
 def headers(key="k1", customer="asha"):
-    return {"X-Customer-Id": customer, "Idempotency-Key": key}
+    return {"Authorization": f"Bearer {token(customer)}", "Idempotency-Key": key}
 
 
 def order(client, *lines, **kwargs):
@@ -93,4 +108,36 @@ def test_other_customers_cannot_see_or_cancel(client):
 
 
 def test_identity_is_required(client):
-    assert client.get("/orders/1").status_code == 422
+    assert client.get("/orders/1").status_code == 401
+    spoofed = {"X-Customer-Id": "asha"}  # the old header counts for nothing
+    assert client.get("/orders/1", headers=spoofed).status_code == 401
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "nonsense",
+        "a.b.c",
+        token(secret="another-secret-that-is-also-32-characters"),
+        token(ttl=-1),
+        token(alg="none"),
+        token(customer="asha:ravi"),
+        token().rsplit(".", 1)[0] + ".",  # signature removed
+    ],
+)
+def test_untrusted_tokens_are_401(client, bad):
+    response = client.get("/orders/1", headers={"Authorization": f"Bearer {bad}"})
+    assert response.status_code == 401
+
+
+# Made by Langchain/auth.js (tests/auth.test.js checks the same string).
+NODE_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhc2hhIiwiZXhwIjoyMDAwMDAwMDAwfQ.3VPxHqYZ7K-xyayqWo65QQggUq8ZaRXx9mZGhkrHDAE"
+
+
+def test_accepts_a_token_signed_by_node():
+    assert verify_token(NODE_TOKEN, SECRET) == "asha"
+
+
+def test_without_a_secret_nobody_gets_in(client, monkeypatch):
+    monkeypatch.delenv("AUTH_SECRET")
+    assert client.get("/orders/1", headers=headers()).status_code == 503

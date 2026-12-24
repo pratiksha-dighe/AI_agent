@@ -30,6 +30,10 @@ function restaurant(orders) {
         : send(404, { detail: "Item not found" });
     }
 
+    if (!req.headers.authorization?.startsWith("Bearer ")) {
+      return send(401, { detail: "Not signed in" });
+    }
+
     if (req.method === "POST" && !id) {
       const chunks = await req.toArray();
       const { items } = JSON.parse(Buffer.concat(chunks).toString());
