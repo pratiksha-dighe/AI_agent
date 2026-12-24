@@ -29,7 +29,7 @@ function setup(turns) {
   const model = fakeModel();
   for (const turn of turns) model.respond(turn);
   const agent = createRestaurantAgent(model, { checkpointer: new MemorySaver() });
-  return { model, session: createSession(agent) };
+  return { model, session: createSession(agent, { authToken: "test-token" }) };
 }
 
 test("pauses before ordering, with a code-built summary", async () => {
@@ -87,7 +87,10 @@ test("remembers a placed order even if the reply fails", async () => {
 
 test("sending the same tool call twice creates one order", async () => {
   const call = { id: "call-9", name: "createOrder", args: ORDER, type: "tool_call" };
-  const options = { configurable: { thread_id: "t", customer_id: "asha" } };
+  const options = {
+    configurable: { thread_id: "t" },
+    context: { authToken: "test-token" },
+  };
 
   await createOrderTool.invoke(call, options);
   await createOrderTool.invoke(call, options);
@@ -127,7 +130,8 @@ test("retries a lost reply with the same key", async () => {
   try {
     const call = { id: "c", name: "createOrder", args: ORDER, type: "tool_call" };
     await createOrderTool.invoke(call, {
-      configurable: { thread_id: "t", customer_id: "asha" },
+      configurable: { thread_id: "t" },
+      context: { authToken: "test-token" },
     });
     assert.deepEqual(keys, ["t:c", "t:c"]);
   } finally {

@@ -48,7 +48,12 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 | `Langchain/session.js` | One conversation, rolled back if a turn fails |
 | `Langchain/history.js` | Limits how many turns the model is sent |
 | `Langchain/orderTools.js` | Create, check and cancel orders |
+| `Langchain/server.js` | HTTP chat API with sign-in, rate limit and saved sessions |
+| `Langchain/auth.js`, `python-api/auth.py` | Sign and verify sign-in tokens |
 | `python-api/orders.py` | Order rules, pricing and idempotency |
+| `Langchain/orderGraph.js` | Learning exercise: ordering as a hand-built LangGraph |
+| `web/` | React chat page |
+| `mcp/server.js` | Learning exercise: menu and stock as MCP tools |
 | `tests/` | Offline unit tests with a fake model |
 | `evals/` | Evaluation cases, scoring and baseline |
 
@@ -132,7 +137,7 @@ For example, to answer *"What is the price and available stock of Paneer Tikka?"
 
    You can order, for example "Order two Veg Pulao". Nothing is written until you type `yes`.
 
-   Type `/new` to start a new conversation or `/exit` to quit. Memory is held in the process, so it is lost on exit.
+   Type `/new` to start a new conversation or `/exit` to quit. Memory in this local chat is held in the process, so it is lost on exit.
 
 ## Settings (LangChain versions)
 
@@ -148,7 +153,11 @@ All are optional except the API key.
 | `MENU_API_TIMEOUT_MS` | `5000` |
 | `MAX_ITERATIONS` | `25` |
 | `MAX_HISTORY_TURNS` | `10` |
-| `CUSTOMER_ID` | `demo-customer` (stand-in until sign-in exists) |
+| `CUSTOMER_ID` | `demo-customer` (who the local chat signs in as) |
+| `AUTH_SECRET` | none; at least 32 characters, needed for orders |
+| `CHAT_PORT` | `3000` |
+| `CHAT_DB` | `chat.db` in the project root |
+| `RATE_LIMIT_PER_MINUTE` | `20` per customer |
 | `LOG_LEVEL` | `info` (`warn` in the chat) |
 
 `MENU_API_URL` and `MENU_API_TIMEOUT_MS` also apply to the `src/` examples.
@@ -157,11 +166,89 @@ All are optional except the API key.
 
 | Endpoint | Purpose |
 |----------|---------|
-| `POST /orders` | Create; needs `X-Customer-Id` and `Idempotency-Key` headers |
+| `POST /orders` | Create; needs an `Idempotency-Key` header |
 | `GET /orders/{id}` | Status of your own order |
 | `POST /orders/{id}/cancel` | Cancel while the status is `placed` |
 
-`X-Customer-Id` is **not authentication**; anyone who can reach the API can claim any id. Keep it on your own machine until sign-in is added.
+All three need `Authorization: Bearer <token>`. The customer is taken from the signed token.
+
+## Sign-in
+
+Orders need a secret shared by the Node and Python services. Create it once, in `.env`:
+
+```bash
+printf '\nAUTH_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+```
+
+The Node code reads `.env` itself. Export the variables before starting the API:
+
+```bash
+set -a; source .env; set +a; uvicorn main:app --app-dir python-api --reload
+```
+
+There is no login service. `npm run token -- asha` issues a one-hour token for development, so whoever holds `AUTH_SECRET` can sign in as anyone.
+
+## Chat API
+
+With the restaurant API running, start the chat server (`127.0.0.1:3000`):
+
+```bash
+npm run server
+```
+
+```bash
+TOKEN=$(npm run --silent token -- asha)
+```
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -d '{"message":"Order two Veg Pulao"}' http://127.0.0.1:3000/chat
+```
+
+| Endpoint | Body | Purpose |
+|----------|------|---------|
+| `POST /chat` | `message`, optional `sessionId` | Ask; returns `reply`, or `approval` if an action is waiting |
+| `POST /chat/approve` | `sessionId`, `approvalId`, `approved` | Answer a waiting action |
+| `GET /health` | | Liveness check |
+
+Conversations are saved in `chat.db`, so they survive restarts. It holds what customers typed and is never cleaned up. The rate limit and the one-request-per-session lock are held in memory, so they only work with a single server process.
+
+## Web UI
+
+A small React chat page in `web/`. Start the restaurant API and the chat server first, then:
+
+```bash
+npm install --prefix web
+```
+
+```bash
+npm run dev --prefix web
+```
+
+Open `http://localhost:5173` and paste a token from `npm run --silent token -- asha`. Actions that change an order show **Approve** and **Decline** buttons.
+
+The token is kept until the tab closes. Reloading the page clears the chat from the screen. This is a development setup: there is no login page, and the Vite dev server forwards `/api` to the chat server (`CHAT_URL` to change it).
+
+## Learning exercises
+
+Neither is needed by the app.
+
+**Hand-built LangGraph.** The code fixes the steps (read, check stock, confirm, place) and the model only turns a sentence into item ids. Needs the API running, a Gemini key and `AUTH_SECRET`:
+
+```bash
+npm run order -- "two veg pulao and four butter naan"
+```
+
+**MCP server.** Offers `getMenu` and `getStock` to any MCP client over stdio. It has no ordering, because a server cannot make a client ask the customer first. A client configuration looks like this, with your own path:
+
+```json
+{
+  "mcpServers": {
+    "namaste-eats": { "command": "node", "args": ["/path/to/project/mcp/server.js"] }
+  }
+}
+```
+
+The restaurant API must be running.
 
 ## Testing and evaluation
 

@@ -6,13 +6,11 @@ from typing import Annotated
 from fastapi import APIRouter, Header, HTTPException, Path, Response
 
 import db
+from auth import CurrentCustomer
 from schemas import Order, OrderCreate
 
 router = APIRouter(prefix="/orders")
 
-# NOT authentication: any caller can claim any id. Step 6 replaces this header
-# with an identity taken from a verified token.
-CustomerId = Annotated[str, Header(alias="X-Customer-Id", min_length=1, max_length=100)]
 IdempotencyKey = Annotated[
     str, Header(alias="Idempotency-Key", min_length=1, max_length=200)
 ]
@@ -39,7 +37,7 @@ def load_order(conn, order_id: int, customer_id: str):
 def create_order(
     body: OrderCreate,
     response: Response,
-    customer_id: CustomerId,
+    customer_id: CurrentCustomer,
     key: IdempotencyKey,
 ):
     requested = sorted((line.itemId, line.quantity) for line in body.items)
@@ -92,13 +90,13 @@ def create_order(
 
 
 @router.get("/{order_id}", response_model=Order)
-def get_order(order_id: OrderId, customer_id: CustomerId):
+def get_order(order_id: OrderId, customer_id: CurrentCustomer):
     with db.connect() as conn:
         return load_order(conn, order_id, customer_id)
 
 
 @router.post("/{order_id}/cancel", response_model=Order)
-def cancel_order(order_id: OrderId, customer_id: CustomerId):
+def cancel_order(order_id: OrderId, customer_id: CurrentCustomer):
     with db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         order = load_order(conn, order_id, customer_id)

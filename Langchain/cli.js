@@ -4,6 +4,7 @@ import { MemorySaver } from "@langchain/langgraph";
 import { config } from "./config.js";
 import { createRestaurantAgent } from "./restaurantAgent.js";
 import { createSession } from "./session.js";
+import { signToken } from "./auth.js";
 
 // Keep the chat readable. Set LOG_LEVEL=info to see every model and tool call.
 if (!process.env.LOG_LEVEL) config.logLevel = "warn";
@@ -12,7 +13,17 @@ if (!process.env.LOG_LEVEL) config.logLevel = "warn";
 const agent = createRestaurantAgent(undefined, {
   checkpointer: new MemorySaver(),
 });
-let session = createSession(agent);
+// The local chat signs itself in; a web client would get its token from a login.
+if (!config.authSecret) {
+  console.log("AUTH_SECRET is not set, so ordering is unavailable.");
+}
+const newSession = () =>
+  createSession(agent, {
+    authToken: config.authSecret
+      ? signToken(config.customerId, { ttlSeconds: 12 * 3600 })
+      : undefined,
+  });
+let session = newSession();
 
 const input = createInterface({ input: process.stdin, output: process.stdout });
 input.setPrompt("\nYou: ");
@@ -45,7 +56,7 @@ for await (const line of input) {
   if (text === "/exit") break;
 
   if (text === "/new") {
-    session = createSession(agent);
+    session = newSession();
     awaitingApproval = false;
     console.log("Started a new conversation.");
   } else if (text) {
